@@ -1,0 +1,10 @@
+---
+# Install additional required software
+- block:
+    - name: Install OpenJDK 11
+      yum:
+        name: '{{ java_version }}'
+        state: present
+      become: true
+      tags:
+        - install_jdk-11

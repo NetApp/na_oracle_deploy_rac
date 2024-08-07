@@ -1,0 +1,13 @@
+# Host networking configuration
+guest_pub_ip: 10.61.180.18
+guest_vip_ip: 10.61.180.159
+guest_pri_ip: 172.21.101.151
+
+# Binary lun
+ora_bin: /dev/sdb
+
+# Host DB configuration
+ins_sid: "{{ oracle_sid }}1"
+asm_sid: +ASM1
+
+

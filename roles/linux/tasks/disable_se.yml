@@ -1,0 +1,31 @@
+---
+#Disable SELinux
+- block:
+    - name: Disable SELinux
+      selinux: 
+        state: disabled
+      become: true
+      tags:
+        - disable_selinux
+
+#Disable Firewall Deamon
+    - name: Disable firewall deamon (firewalld)
+      service: 
+        name: firewalld 
+        state: stopped
+        enabled: no
+      become: true
+      ignore_errors: yes
+      tags:
+        - disable_firewall
+
+#Disable avahi-daemon 
+    - name: Disable avahi-deamon (firewalld)
+      service:
+        name: avahi-daemon
+        state: stopped
+        enabled: no
+      become: true
+      ignore_errors: yes
+      tags:
+        - disable_firewall

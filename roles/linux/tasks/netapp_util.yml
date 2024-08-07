@@ -1,0 +1,48 @@
+- name: Copy NetApp Linux host utility file to Oracle servers
+  ansible.builtin.copy:
+    src: "{{ netapp_utl[0] }}"
+    dest: "/tmp/archive"
+  tags:
+    - netapp_utl
+
+- name: Copy NetApp Linux host utility file to Oracle servers
+  ansible.builtin.copy:
+    src: "{{ netapp_utl[1] }}"
+    dest: "/tmp/archive"
+  tags:
+    - netapp_utl
+
+- name: Copy NetApp Linux host utility file to Oracle servers
+  ansible.builtin.copy:
+    src: "{{ netapp_utl[2] }}"
+    dest: "/tmp/archive"
+  tags:
+    - netapp_utl
+
+- name: Install NetApp Linux host utility
+  ansible.builtin.yum: 
+    name: "/tmp/archive/{{ netapp_utl[0] }}" 
+    state: present
+    disable_gpg_check: true
+  become: true
+  tags:
+    - netapp_utl
+
+- name: Install NetApp Linux host utility
+  ansible.builtin.yum: 
+    name: "/tmp/archive/{{ netapp_utl[1] }}"
+    state: present
+    disable_gpg_check: true
+  become: true
+  tags:
+    - netapp_utl
+
+- name: Install NetApp Linux host utility
+  ansible.builtin.yum: 
+    name: "/tmp/archive/{{ netapp_utl[2] }}"
+    state: present
+    disable_gpg_check: true
+  become: true
+  tags:
+    - netapp_utl
+

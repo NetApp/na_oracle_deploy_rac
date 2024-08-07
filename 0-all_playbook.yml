@@ -1,0 +1,12 @@
+---
+# ----------------------------------------------------------------------------------------------------------------------
+# Install required libs, collections on Ansible controller
+- import_playbook: 1-ansible_requirements.yml
+
+# Oracle server kernel configuration
+- import_playbook: 2-linux_config.yml
+
+# Oracle installation and configuration
+- import_playbook: 4-oracle_config.yml
+# ----------------------------------------------------------------------------------------------------------------------
+

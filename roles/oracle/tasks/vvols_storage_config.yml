@@ -1,0 +1,45 @@
+---
+# Each Oracle node has a binary lun assigned to it and it is set at host_vars file of the node.
+# This tasks block configures Oracle binary lun and shared RAC luns for cluster access
+
+- block:
+    - name: Create a new primary partition on binary luns
+      parted:
+        device: '{{ ora_bin }}'
+        number: 1
+        part_type: primary
+        state: present
+        align: optimal
+      become: true
+      tags:
+        - cre_bin_partition
+
+    - name: Format Oracle binary lun with xfs file system
+      filesystem:
+        fstype: xfs
+        dev: "{{ ora_bin }}p1"
+        force: yes
+      become: true
+      tags:
+        - format_ora_bin
+
+    - name: Create mount point for Oracle binary directory
+      file:
+        state: directory
+        path: '{{ bin_mount_point }}'
+      become: true
+      tags:
+        - cre_bin_mount_point
+
+    - name: Mount Oracle binary directory
+      mount:
+        path: '{{ bin_mount_point }}'
+        src: "{{ ora_bin }}1"
+        fstype: xfs
+        state: mounted
+      become: true
+      tags:
+        - mount_ora_bin
+
+  tags:
+    - ora_storage_config

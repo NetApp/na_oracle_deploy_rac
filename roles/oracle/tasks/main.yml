@@ -1,0 +1,29 @@
+---
+# ----------------------------------------------------------------------------------------------------------------------
+# DB server storage configuration tasks block
+# ----------------------------------------------------------------------------------------------------------------------
+- block:
+    - name: Oracle DB server storage configuration
+      include_tasks: vvols_storage_config.yml
+      when: ontap_platform == 'vmware-vvols'
+      tags:
+        - ora_storage_config
+
+    - name: Oracle grid installation and  configuration
+      include_tasks: ora_grid_install.yml
+      tags:
+        - ora_grid_user
+        - ora_grid_dirs
+        - ora_unpack_grid_archive
+        - ora_root_setup
+        - ora_crs_init
+        - ora_data_init
+        - ora_logs_init
+        - ora_data_lun_rules
+        - ora_cvuqdisk
+        - ora_unset_root_setup
+        - ora_update_grid_opatch
+        - ora_grid_patch
+        - config_network_ip
+        - ora_grid_install
+

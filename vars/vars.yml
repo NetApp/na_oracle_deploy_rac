@@ -1,0 +1,76 @@
+######################################################################
+###### Oracle 19c deployment user configuration variables       ######
+###### Consolidate all variables from ONTAP, linux and oracle   ######
+######                      AJC 08/05/2024                      ######
+######################################################################
+
+###########################################
+### ONTAP env specific config variables ###
+###########################################
+
+# ONTAP storage platform: on-prem, vmware-vvols
+ontap_platform: vmware-vvols
+
+# Prerequisite to create three volumes in NetApp ONTAP storage from System Manager or cloud dashboard with following naming convention:
+# db_hostname_u01 - Oracle binary
+# db_hostname_u02 - Oracle data
+# db_hostname_u03 - Oracle redo
+# It is important to strictly follow the name convention or the automation will fail.
+
+
+###########################################
+### Linux env specific config variables ###
+###########################################
+
+redhat_sub_username: acao@netapp.com	       	
+redhat_sub_password: "NetApp!234" 
+
+# Networking configuration
+cluster_pub_ip:
+  - {ip: 10.61.180.18, hostname: ora_01}
+  - {ip: 10.61.180.20, hostname: ora_02}
+
+cluster_pri_ip:
+  - {ip: 172.21.166.6, hostname: ora_01_pri}
+  - {ip: 172.21.166.21, hostname: ora_02_pri}
+
+cluster_vip_ip:
+  - {ip: 10.61.180.93, hostname: ora_01_vip}
+  - {ip: 10.61.180.94, hostname: ora_02_vip}
+
+cluster_scan_ip:
+  - {ip: 10.61.180.90, hostname: ntap_scan}
+  - {ip: 10.61.180.91, hostname: ntap_scan}
+  - {ip: 10.61.180.92, hostname: ntap_scan}
+
+cluster_scan_name: ntap_scan
+
+####################################################
+### DB env specific install and config variables ###
+####################################################
+
+# Shared Oracle RAC storage
+ora_crs:
+  - { device: /dev/sdc, name: ora_crs_01 } 
+  - { device: /dev/sdd, name: ora_crs_02 } 
+  - { device: /dev/sde, name: ora_crs_03 } 
+
+ora_data:
+  - { device: /dev/sdf, name: ora_data_01 }
+  - { device: /dev/sdg, name: ora_data_02 }
+  - { device: /dev/sdh, name: ora_data_03 }
+  - { device: /dev/sdi, name: ora_data_04 }
+
+ora_logs:
+  - { device: /dev/sdj, name: ora_logs_01 }
+  - { device: /dev/sdk, name: ora_logs_02 }
+
+# Oracle RAC configuration 
+db_domain: solutions.netapp.com
+cluster_name: ntap_rac
+cluster_domain: solutions.netapp.com
+grid_cluster_nodes: ora_01:ora_01_vip:HUB,ora_02:ora_02_vip:HUB
+network_interface_list: ens224:10.61.180.0:1,ens192:172.21.166.0:5
+
+# Set initial password for all required Oracle passwords. Change them after installation.
+initial_pwd_all: "NetApp!23"
