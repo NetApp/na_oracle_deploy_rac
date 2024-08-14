@@ -11,43 +11,45 @@
 # ONTAP storage platform: on-prem, vmware-vvols
 ontap_platform: vmware-vvols
 
-# Prerequisite to create three volumes in NetApp ONTAP storage from System Manager or cloud dashboard with following naming convention:
-# db_hostname_u01 - Oracle binary
-# db_hostname_u02 - Oracle data
-# db_hostname_u03 - Oracle redo
-# It is important to strictly follow the name convention or the automation will fail.
+# Prerequisite to create four vVolss in VMware vCenter
+# VCF_ORA_BINS - Oracle binary
+# VCF_ORA_CRS  - Oracle cluster registry and vote 
+# VCF_ORA_DAT1 - Oracle data on node1
+# VCF_ORA_DAT2 - Oracle data on node2
+# VCF_ORA_LOGS - Oracle logs on node1 or node2
+
+# Oracle disks are added to VM from vVols: 1 binary disk, 3 CRS disks, 4 data disks, and 2 log disks. 
 
 
-###########################################
-### Linux env specific config variables ###
-###########################################
+######################################################################
+### Linux env specific config variables                            ###
+######################################################################
 
 redhat_sub_username: acao@netapp.com	       	
 redhat_sub_password: "NetApp!234" 
 
 # Networking configuration
 cluster_pub_ip:
-  - {ip: 10.61.180.18, hostname: ora_01}
-  - {ip: 10.61.180.20, hostname: ora_02}
+  - {ip: 10.61.180.21, hostname: ora01}
+  - {ip: 10.61.180.22, hostname: ora02}
 
 cluster_pri_ip:
-  - {ip: 172.21.166.6, hostname: ora_01_pri}
-  - {ip: 172.21.166.21, hostname: ora_02_pri}
+  - {ip: 172.21.166.22, hostname: ora01-pri}
+  - {ip: 172.21.166.24, hostname: ora02-pri}
 
 cluster_vip_ip:
-  - {ip: 10.61.180.93, hostname: ora_01_vip}
-  - {ip: 10.61.180.94, hostname: ora_02_vip}
+  - {ip: 10.61.180.93, hostname: ora01-vip}
+  - {ip: 10.61.180.94, hostname: ora02-vip}
 
+cluster_scan_name: ntap-scan
 cluster_scan_ip:
-  - {ip: 10.61.180.90, hostname: ntap_scan}
-  - {ip: 10.61.180.91, hostname: ntap_scan}
-  - {ip: 10.61.180.92, hostname: ntap_scan}
+  - {ip: 10.61.180.90, hostname: ntap-scan}
+  - {ip: 10.61.180.91, hostname: ntap-scan}
+  - {ip: 10.61.180.92, hostname: ntap-scan}
 
-cluster_scan_name: ntap_scan
-
-####################################################
-### DB env specific install and config variables ###
-####################################################
+#####################################################################
+### DB env specific install and config variables                  ###
+#####################################################################
 
 # Shared Oracle RAC storage
 ora_crs:
@@ -67,10 +69,10 @@ ora_logs:
 
 # Oracle RAC configuration 
 db_domain: solutions.netapp.com
-cluster_name: ntap_rac
+cluster_name: ntap-rac
 cluster_domain: solutions.netapp.com
-grid_cluster_nodes: ora_01:ora_01_vip:HUB,ora_02:ora_02_vip:HUB
-network_interface_list: ens224:10.61.180.0:1,ens192:172.21.166.0:5
+grid_cluster_nodes: ora01:ora01-vip:HUB,ora02:ora02-vip:HUB
+network_interface_list: ens33:10.61.180.0:1,ens34:172.21.166.0:5
 
 # Set initial password for all required Oracle passwords. Change them after installation.
 initial_pwd_all: "NetApp!23"

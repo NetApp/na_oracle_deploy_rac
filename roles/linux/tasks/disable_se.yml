@@ -20,7 +20,7 @@
         - disable_firewall
 
 #Disable avahi-daemon 
-    - name: Disable avahi-deamon (firewalld)
+    - name: Disable avahi-deamon (avahi-daemon)
       service:
         name: avahi-daemon
         state: stopped
@@ -28,4 +28,4 @@
       become: true
       ignore_errors: yes
       tags:
-        - disable_firewall
+        - disable_avahi

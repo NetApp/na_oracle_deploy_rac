@@ -81,6 +81,31 @@
       tags:
         - ora_unpack_grid_archive
 
+    - name: Update kfod to remove hardcode grid_home
+      when: inventory_hostname == ansible_play_hosts_all[0]
+      ansible.builtin.replace:
+        path: "{{ grid_home }}/bin/kfod"
+        regexp: 'OHOME=/u01/app/19.0.0/grid'
+        replace: 'OHOME={{ grid_home }}'
+      become: true
+      become_user: '{{ grid_user }}'
+      tags:
+        - ora_update_kfod
+
+#    - name: Partition shared Oracle disks
+#      when: inventory_hostname == ansible_play_hosts_all[0]
+#      parted:
+#        device: '{{ item.device }}'
+#        number: 1
+#        part_type: primary
+#        state: present
+#        align: optimal
+#      become: true
+#      with_items:
+#        - '{{ ora_crs }}'
+#      tags:
+#        - ora_disks_partition
+
     - name: Set ORACLE_HOME and ORACLE_BASE for root user
       when: inventory_hostname == ansible_play_hosts_all[0]
       ansible.builtin.lineinfile:
@@ -90,35 +115,17 @@
       tags:
         - ora_root_setup
 
-    - name: Initailize vVols shared crs disks
+    - name: Initailize vVols shared oracle disks
       when: inventory_hostname == ansible_play_hosts_all[0]
       ansible.builtin.command: "{{ grid_home }}/bin/asmcmd afd_label {{ item.name }} {{ item.device }} --init"
       with_items:
         - '{{  ora_crs }}'
-      become: true
-      become_flags: "-i"
-      tags:
-        - ora_crs_init
-
-    - name: Initailize vVols shared data disks
-      when: inventory_hostname == ansible_play_hosts_all[0]
-      ansible.builtin.command: "{{ grid_home }}/bin/asmcmd afd_label {{ item.name }} {{ item.device }} --init"
-      with_items:
         - '{{  ora_data }}'
-      become: true
-      become_flags: "-i"
-      tags:
-        - ora_data_init
-
-    - name: Initailize vVols shared logs disks
-      when: inventory_hostname == ansible_play_hosts_all[0]
-      ansible.builtin.command: "{{ grid_home }}/bin/asmcmd afd_label {{ item.name }} {{ item.device }} --init"
-      with_items:
         - '{{  ora_logs }}'
       become: true
       become_flags: "-i"
       tags:
-        - ora_logs_init
+        - ora_disks_init
 
     - name: Copy "{{ grid_installer_archives[3] }}" file to installer directory
       ansible.builtin.copy:
@@ -192,93 +199,195 @@
         - '{{ cluster_vip_ip }}'
         - '{{ cluster_scan_ip }}'
       tags:
-        - config_network_ip
+        - ora_config_network_ip
 
-    - name: Generate a target file at template dest to work around 'invalid selinux context' issue
-      file:
-        path: "{{ installer_dir }}/gridsetup.rsp"
-        state: touch
+    - name: Generate OpenSSH rsa key pair for '{{ grid_user }}' user 
+      ansible.builtin.shell: ssh-keygen -b 2048 -t rsa -f ~/.ssh/id_rsa -q -N ""
+      args:
+        creates: "~/.ssh/id_rsa"
       become: true
-      become_user: '{{ oracle_user }}'
+      become_user: '{{ grid_user }}'
       tags:
-        - ora_grid_install_rsp
+        - ora_ssh_key_grid
 
-    - name: Generate the response file for software only installation
-      ansible.builtin.template:
-        src: "grid_install.rsp.{{ ora_version }}"
-        dest: "{{ installer_dir }}/gridsetup.{{ ora_version }}.rsp"
+    - name: Fetch all public ssh keys
+      ansible.builtin.shell: cat ~/.ssh/id_rsa.pub
       become: true
-      become_user: '{{ oracle_user }}'
+      become_user: '{{ grid_user }}'
+      register: grid_ssh_keys
       tags:
-        - ora_grid_install_rsp
+        - ora_ssh_key_grid
 
-    - name: Add ASM data disks to gridsetup.rsp file
-      ansible.builtin.lineinfile:
-        path: "{{ installer_dir }}/gridsetup.{{ ora_version }}.rsp"
-        backrefs: true
-        regexp: "^(.*oracle.install.asm.diskGroup.disks=.*)$"
-        line: '\1/dev/mapper/{{ item }},'
+    - name: Check keys
+      debug:
+        msg: "{{ grid_ssh_keys.stdout }}"
+      tags:
+        - ora_ssh_key_grid
+
+    - name: Deploy keys on all servers
+      ansible.builtin.authorized_key:
+        user: '{{ grid_user }}'
+        key: "{{ hostvars[item]['grid_ssh_keys']['stdout'] }}"
       become: true
-      become_user: '{{ oracle_user }}'
       with_items:
-        - '{{ ora_data_disks }}'
-      when: "inventory_hostname in item"
+        - "{{ ansible_play_hosts_all }}"
       tags:
-        - ora_grid_install_rsp
+        - ora_ssh_key_grid
+
+    - name: Disable StrictHostKeyChecking
+      ansible.builtin.template:
+        src: "ssh.config"
+        dest: "/home/{{ grid_user }}/.ssh/config"
+        owner: '{{ grid_user }}'
+        group: '{{ oracle_install_group }}'
+        mode: '0644'
+      become: true
+      tags:
+        - ora_ssh_key_grid
+
+    - name: Login to remote hosts and local to generate host keys
+      ansible.builtin.shell: "ssh {{ item }} date"
+      with_items:
+        - "{{ ansible_play_hosts_all }}"
+      become: true
+      become_user: '{{ grid_user }}'
+      tags:
+        - ora_ssh_key_grid
+
+    - name: Generate scp command file to overwrite default scp command
+      when: inventory_hostname == ansible_play_hosts_all[0]
+      ansible.builtin.template:
+        src: "scp.cmd"
+        dest: "{{ installer_dir }}/scp"
+        mode: '0777'
+      become: true
+      become_user: '{{ grid_user }}'
+      tags:
+        - ora_scp_command_file_grid
+
+    - name: Set ORACLE_SRVM_REMOTECOPY to /tmp/archive/scp
+      when: inventory_hostname == ansible_play_hosts_all[0]
+      ansible.builtin.replace:
+        path: "{{ grid_home }}/cv/admin/cvu_config"
+        regexp: '#ORACLE_SRVM_REMOTECOPY=/usr/bin/scp'
+        replace: 'ORACLE_SRVM_REMOTECOPY={{ installer_dir }}/scp'
+      become: true
+      become_user: '{{ grid_user }}'
+      tags:
+        - ora_scp_command_file_grid
 
     - name: Set ASSUME_DISTID to OL7
+      when: inventory_hostname == ansible_play_hosts_all[0]
       ansible.builtin.replace:
         path: "{{ grid_home }}/cv/admin/cvu_config"
         regexp: '#CV_ASSUME_DISTID=OEL5'
         replace: 'CV_ASSUME_DISTID=OL7'
       become: true
-      become_user: '{{ oracle_user }}'
+      become_user: '{{ grid_user }}'
       tags:
-        - ora_set_grid_distid
-   
-    - name: Install grid infrastructure software version '{{ ora_version }}' 
-      command: "{{ grid_install_folder}}/gridSetup.sh -applyRU {{grid_patch}} -silent -responseFile {{ installer_dir }}/gridsetup.{{ ora_version }}.rsp"
+        - ora_assume_distid_grid
+
+    - name: Generate rsp file for grid install and config
+      when: inventory_hostname == ansible_play_hosts_all[0]
+      ansible.builtin.template:
+        src: "gridsetup.rsp.{{ ora_version }}"
+        dest: "{{ grid_home }}/gridsetup.rsp"
+        mode: '0600'
       become: true
-      become_user: '{{ oracle_user }}'
+      become_user: '{{ grid_user }}'
+      tags:
+        - ora_gridsetup_rsp
+
+    - name: Install grid infrastructure on the cluster
+      when: inventory_hostname == ansible_play_hosts_all[0]
+      command: "{{ grid_home }}/gridSetup.sh -applyRU {{grid_patch}} -silent -ignorePrereqFailure -responseFile {{ grid_home }}/gridsetup.rsp"
+      become: true
+      become_user: '{{ grid_user }}'
       ignore_errors: yes
       tags:
-        - ora_grid_install
+        - ora_install_grid
 
-    - name: Execute Inventory root command
+    - name: Execute Inventory root command on installation node
+      when: inventory_hostname == ansible_play_hosts_all[0]
       command: "{{ inventory_location }}/orainstRoot.sh"
       become: true
       tags:
-        - ora_grid_root
-
-    - name: Execute DB home root command - ignore the error
+        - ora_root.sh.node1
+ 
+    - name: Execute grid home root command on installation node
+      when: inventory_hostname == ansible_play_hosts_all[0]
       command: "{{ grid_home }}/root.sh"
       become: true
-      ignore_errors: yes
       tags:
-        - ora_grid_root
+        - ora_root.sh.node1
 
-    - name: Restart multipath
-      ansible.builtin.service:
-        name: multipathd
-        state: restarted
+    - name: Execute Inventory root command on other rac nodes
+      when: inventory_hostname != ansible_play_hosts_all[0]
+      command: "{{ inventory_location }}/orainstRoot.sh"
       become: true
       tags:
-        - ora_grid_configtool
+        - ora_root.sh.other
 
-    - name: Execute configuration tool to complete grid installation
-      when: ora_version == "19c"
-      command: "{{ grid_install_folder }}/gridSetup.sh -executeConfigTools -responseFile {{ installer_dir }}/gridsetup.{{ ora_version }}.rsp -silent"
+    - name: Execute grid home root command on other rac nodes
+      when: inventory_hostname != ansible_play_hosts_all[0]
+      command: "{{ grid_home }}/root.sh"
       become: true
-      become_user: '{{ oracle_user }}'
       tags:
-        - ora_grid_configtool
+        - ora_root.sh.other
 
-    - name: Create +LOGS diskgroup
-      command: "{{ grid_install_folder }}/bin/asmca -silent -sysAsmPassword {{ initial_pwd_all }} -asmsnmpPassword {{ initial_pwd_all }} -createDiskGroup -diskGroupName LOGS -disk 'AFD:*logs*' -redundancy EXTERNAL -au_size 4"
+    - name: Complete grid infrastructure installation with ConfigTools
+      when: inventory_hostname == ansible_play_hosts_all[0]
+      command: "{{ grid_home }}/gridSetup.sh -executeConfigTools -responseFile {{ grid_home }}/gridsetup.rsp -silent"
       become: true
-      become_user: '{{ oracle_user }}'
+      become_user: '{{ grid_user }}'
       tags:
-        - ora_logs_diskgroup
+        - ora_config_tools
+
+    - name: Creat DATA disk group
+      when: inventory_hostname == ansible_play_hosts_all[0]
+      command: "{{grid_home}}/bin/asmca -silent -createDiskGroup -diskString 'AFD:*' -diskGroupName {{oracle_data}} -disk 'AFD:ORA_DATA*' -redundancy EXTERNAL -sysAsmPassword {{sys_asm_pwd}}"
+      become: true
+      become_user: '{{ grid_user }}'
+      tags:
+        - ora_data_dg
+
+    - name: Creat REDO disk group
+      when: inventory_hostname == ansible_play_hosts_all[0]
+      command: "{{grid_home}}/bin/asmca -silent -createDiskGroup -diskString 'AFD:*' -diskGroupName {{oracle_reco}} -disk 'AFD:ORA_LOGS*' -redundancy EXTERNAL -sysAsmPassword {{sys_asm_pwd}}"
+      become: true
+      become_user: '{{ grid_user }}'
+      tags:
+        - ora_logs_dg
+
+    - name: Configure grid user env - add oracle_home variable
+      ansible.builtin.lineinfile:
+        dest: "/home/{{ grid_user }}/.bashrc"
+        regexp: '^export ORACLE_HOME={{ grid_home }}'
+        line: "export ORACLE_HOME={{ grid_home }}"
+      become: true
+      become_user: '{{ grid_user }}'
+      tags:
+        - ora_grid_env
+
+    - name: Configure grid user env - add asm_sid variable
+      ansible.builtin.lineinfile:
+        dest: "/home/{{ grid_user }}/.bashrc"
+        regexp: '^export ORACLE_SID={{ asm_sid }}'
+        line: "export ORACLE_SID={{ asm_sid }}"
+      become: true
+      become_user: '{{ grid_user }}'
+      tags:
+        - ora_grid_env
+
+    - name: Configure grid user env - add grid exe to PATH
+      ansible.builtin.lineinfile:
+        dest: "/home/{{ grid_user }}/.bashrc"
+        regexp: '^export PATH=$PATH:$ORACLE_HOME/bin'
+        line: "export PATH=$PATH:$ORACLE_HOME/bin"
+      become: true
+      become_user: '{{ grid_user }}'
+      tags:
+        - ora_grid_env
 
   tags:
-    - ora_grid_install
+    - ora_grid_config

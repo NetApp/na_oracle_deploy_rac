@@ -37,15 +37,19 @@ osasm_group: asmadmin
 asmdba_group: asmdba
 asmoper_group: asmoper
 scan_type: LOCAL_SCAN
+scan_port: 1521
 cluster_type: STANDALONE
 asm_type: ASM
+asm_au_size: 4
 ocr_dg: VOTE
 ocr_dg_redundancy: NORMAL
-ocr_failgroups: OCR_ONTAP1,OCR_ONTAP2,OCR_ONTAP12
-disks_failgroups: /dev/mapper/ora_crs_01_1,OCR_ONTAP1,/dev/mapper/ora_crs_01_2,OCR_ONTAP1,/dev/mapper/ora_crs_01_3,OCR_ONTAP12,/dev/mapper/ora_crs_02_1,OCR_ONTAP2,/dev/mapper/ora_crs_02_2,OCR_ONTAP2,/dev/mapper/ora_crs_02_3,OCR_ONTAP12
-ocr_asm_disks:
-quorum_failgroups: OCR_ONTAP1,OCR_ONTAP2
-disk_discovery_string: /dev/mapper/ora*
+ocr_failgroups: OCR_ONTAP1,OCR_ONTAP2,OCR_ONTAP3
+disks_failgroups: '{{ ora_crs[0].device }},OCR_ONTAP1,{{ ora_crs[1].device }},OCR_ONTAP2,{{ ora_crs[2].device }},OCR_ONTAP3'
+
+#ocr_asm_disks:
+quorum_failgroups: OCR_ONTAP1,OCR_ONTAP2,OCR_ONTAP3
+disk_discovery_string: /dev/sd*
+configure_afd: "true"
 
 sys_asm_pwd: '{{ initial_pwd_all }}'
 asm_snmp_pwd: '{{ initial_pwd_all }}'

@@ -61,6 +61,7 @@
       tags:
         - disable_selinux
         - disable_firewall
+        - disable_avahi
 
 # ----------------------------------------------------------------------------------------------------------------------
 # Enable chronyd service
@@ -100,6 +101,7 @@
 # Install NetApp Linux utilities
 # ----------------------------------------------------------------------------------------------------------------------
     - name:  Install netapp util
+      when: ontap_platform == "on-prem"
       include_tasks: netapp_util.yml
       tags:
         - netapp_utl

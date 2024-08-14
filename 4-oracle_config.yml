@@ -4,7 +4,6 @@
   gather_facts: True
   vars_files:
     - roles/oracle/defaults/main.yml
-    - roles/linux/defaults/main.yml
   roles:
     - role: oracle
   tags:

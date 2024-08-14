@@ -7,9 +7,9 @@ preinstall_rpm: oracle-database-preinstall-19c
 
 # Set NetApp host utility to install
 netapp_utl:
-  - libhbaapi-2.2.9-13.el8.x86_64.rpm
-  - libhbalinux-1.0.17-7.el8.x86_64.rpm
-  - netapp_linux_unified_host_utilities-7-1.x86_64.rpm
+  - "libhbaapi-2.2.9-13.el8.x86_64.rpm"
+  - "libhbalinux-1.0.17-7.el8.x86_64.rpm"
+  - "netapp_linux_unified_host_utilities-7-1.x86_64.rpm"
 
 # Up to 75% of node memory size divided by 2mb. Consider how many databases to be hosted on the node and how much ram to be allocated to each DB.
 # Leave it black if hugepage is not needed on the host.

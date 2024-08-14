@@ -15,15 +15,24 @@
         - ora_grid_user
         - ora_grid_dirs
         - ora_unpack_grid_archive
+        - ora_update_kfod
         - ora_root_setup
-        - ora_crs_init
-        - ora_data_init
-        - ora_logs_init
-        - ora_data_lun_rules
+        - ora_disks_init
         - ora_cvuqdisk
         - ora_unset_root_setup
         - ora_update_grid_opatch
         - ora_grid_patch
-        - config_network_ip
-        - ora_grid_install
+        - ora_config_network_ip
+        - ora_ssh_key_grid
+        - ora_scp_command_file_grid
+        - ora_assume_distid_grid
+        - ora_gridsetup_rsp
+        - ora_install_grid
+        - ora_root.sh.node1
+        - ora_root.sh.other
+        - ora_config_tools
+        - ora_data_dg
+        - ora_logs_dg
+        - ora_grid_env
+        - ora_grid_config
 
