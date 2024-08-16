@@ -1,0 +1,89 @@
+---
+# Create database tasks block
+
+- block:
+    - name: Configure oracle user env - add oracle_sid, oracle_home and path variables
+      lineinfile:
+        dest: "/home/{{ oracle_user }}/.bash_profile"
+        line: "export ORACLE_SID={{ ins_sid }}; export ORACLE_HOME={{ oracle_home }};PATH=$PATH:$ORACLE_HOME/bin"
+      become: true
+      become_user: '{{ oracle_user }}'
+      tags:
+        - ora_user_env
+
+    - name: Copy pdb save state script to oracle host
+      when: db_instance == "RAC" and inventory_hostname == ansible_play_hosts_all[0]
+      template:
+        src: "save_state.{{ ora_version }}"
+        dest: "{{ installer_dir }}/save_state.sql"
+      become: true
+      become_user: '{{ oracle_user }}'
+      tags:
+        - ora_save_pdb_state
+
+    - name: Maintain pdbs open state after a instance restart
+      when: db_instance == "RAC" and inventory_hostname == ansible_play_hosts_all[0]
+      shell: "source /home/{{ oracle_user }}/.bash_profile && sqlplus -s / as sysdba @{{ installer_dir }}/save_state.sql"
+      become: true
+      become_user: '{{ oracle_user }}'
+      tags:
+        - ora_save_pdb_state
+
+    - name: Copy racdb mount script to oracle host
+      when: db_instance == "RAC" and inventory_hostname == ansible_play_hosts_all[0]
+      template:
+        src: "rac_db_mount.{{ ora_version }}"
+        dest: "{{ installer_dir }}/rac_db_mount"
+        mode: 0755
+      become: true
+      become_user: '{{ oracle_user }}'
+      tags:
+        - ora_racdb_mount
+
+    - name: Shudown rac database and start in mount
+      when: db_instance == "RAC" and inventory_hostname == ansible_play_hosts_all[0]
+      shell: "source /home/{{ oracle_user }}/.bash_profile && {{ installer_dir }}/rac_db_mount"
+      become: true
+      become_user: '{{ oracle_user }}'
+      tags:
+        - ora_racdb_mount
+
+    - name: Copy archivelog script to oracle host
+      when: log_archive_mode == true and inventory_hostname == ansible_play_hosts_all[0]
+      template:
+        src: "archivelog.{{ ora_version }}"
+        dest: "{{ installer_dir }}/archivelog.sql"
+      become: true
+      become_user: '{{ oracle_user }}'
+      tags:
+        - ora_archive_mode
+
+    - name: Enable database to archive log if log_archive_mode is true
+      when: log_archive_mode == true and inventory_hostname == ansible_play_hosts_all[0]
+      shell: "source /home/{{ oracle_user }}/.bash_profile && sqlplus -s / as sysdba @{{ installer_dir }}/archivelog.sql"
+      become: true
+      become_user: '{{ oracle_user }}'
+      tags:
+        - ora_archive_mode
+
+    - name: Copy racdb open script to oracle host
+      when: db_instance == "RAC" and inventory_hostname == ansible_play_hosts_all[0]
+      template:
+        src: "rac_db_open.{{ ora_version }}"
+        dest: "{{ installer_dir }}/rac_db_open"
+        mode: 0755
+      become: true
+      become_user: '{{ oracle_user }}'
+      tags:
+        - ora_racdb_open
+
+    - name: Shudown rac database and start in open mode
+      when: db_instance == "RAC" and inventory_hostname == ansible_play_hosts_all[0]
+      shell: "source /home/{{ oracle_user }}/.bash_profile && {{ installer_dir }}/rac_db_open"
+      become: true
+      become_user: '{{ oracle_user }}'
+      tags:
+        - ora_racdb_open
+
+  tags:
+    - ora_postinst_config

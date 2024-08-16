@@ -1,7 +1,7 @@
 ---
 # ----------------------------------------------------------------------------------------------------------------------
-# DB software only installation tasks block
-# Execute 19.3 base installer and applied 19.8 patch in single installation
+# Grid installation and configuration tasks block
+# Execute 19.3 grid base installer and applied 19.18 patch in single installation
 # ----------------------------------------------------------------------------------------------------------------------
 - block:
     - name: Create grid user groups
@@ -91,20 +91,6 @@
       become_user: '{{ grid_user }}'
       tags:
         - ora_update_kfod
-
-#    - name: Partition shared Oracle disks
-#      when: inventory_hostname == ansible_play_hosts_all[0]
-#      parted:
-#        device: '{{ item.device }}'
-#        number: 1
-#        part_type: primary
-#        state: present
-#        align: optimal
-#      become: true
-#      with_items:
-#        - '{{ ora_crs }}'
-#      tags:
-#        - ora_disks_partition
 
     - name: Set ORACLE_HOME and ORACLE_BASE for root user
       when: inventory_hostname == ansible_play_hosts_all[0]

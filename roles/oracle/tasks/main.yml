@@ -9,7 +9,7 @@
       tags:
         - ora_storage_config
 
-    - name: Oracle grid installation and  configuration
+    - name: Oracle grid installation and configuration
       include_tasks: ora_grid_install.yml
       tags:
         - ora_grid_user
@@ -36,3 +36,35 @@
         - ora_grid_env
         - ora_grid_config
 
+    - name: Oracle DB software only installation and configuration
+      include_tasks: ora_db_install.yml
+      tags:
+        - ora_oracle_base
+        - ora_ssh_key_oracle
+        - ora_oracle_home
+        - ora_unpack_db_archive
+        - ora_unpack_db_patch
+        - ora_update_db_opatch
+        - ora_assume_distid_oracle
+        - ora_ORACLE_SRVM_REMOTECOPY_oracle
+        - ora_db_install_rsp
+        - ora_install_db
+        - ora_root.sh.db
+        - ora_db_sofware_install
+
+    - name: Create rac database
+      include_tasks: ora_create_db.yml
+      tags:
+        - ora_dbca_rsp_rac
+        - ora_exec_dbca_rac
+        - ora_create_db
+
+    - name: Post rac installation configuration
+      include_tasks: ora_postinst_config.yml
+      tags:
+        - ora_user_env
+        - ora_save_pdb_state
+        - ora_racdb_mount
+        - ora_archive_mode 
+        - ora_racdb_open
+        - ora_postinst_config

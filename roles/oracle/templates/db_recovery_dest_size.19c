@@ -1,0 +1,3 @@
+alter pluggable database {{ pdb_name }}3 save state;
+alter system set db_recovery_file_dest_size = {{ recovery_dest_size }} scope=both;
+exit;

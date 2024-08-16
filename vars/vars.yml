@@ -47,6 +47,7 @@ cluster_scan_ip:
   - {ip: 10.61.180.91, hostname: ntap-scan}
   - {ip: 10.61.180.92, hostname: ntap-scan}
 
+
 #####################################################################
 ### DB env specific install and config variables                  ###
 #####################################################################
@@ -68,11 +69,14 @@ ora_logs:
   - { device: /dev/sdk, name: ora_logs_02 }
 
 # Oracle RAC configuration 
-db_domain: solutions.netapp.com
+#db_domain: solutions.netapp.com
+oracle_sid: NTAP
 cluster_name: ntap-rac
+cluster_nodes: ora01,ora02
 cluster_domain: solutions.netapp.com
 grid_cluster_nodes: ora01:ora01-vip:HUB,ora02:ora02-vip:HUB
 network_interface_list: ens33:10.61.180.0:1,ens34:172.21.166.0:5
+memory_limit: 10240
 
 # Set initial password for all required Oracle passwords. Change them after installation.
 initial_pwd_all: "NetApp!23"

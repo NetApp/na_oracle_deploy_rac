@@ -5,7 +5,7 @@
 # Oracle binary storage based on ASM storage type
 bin_mount_point: /u01
 oracle_root: /u01/app
-oracle_base: /u01/app/oracle
+oracle_base: /u01/app/oracle2
 grid_base: /u01/app/grid
 inventory_location: /u01/app/oraInventory
 
@@ -111,6 +111,8 @@ dbsnmp_pwd: '{{ initial_pwd_all }}'
 
 global_dbname: '{{ oracle_sid }}.{{ cluster_domain }}'
 container_db: true
+pdb_name: "{{ oracle_sid }}_pdb"
+pdb_num: 3
 pdb_local_undo: true
 character_set: AL32UTF8
 nl_character_set: AL16UTF16
@@ -123,3 +125,7 @@ dbca_rsp: 'dbca.rsp.{{ ora_version }}'
 netca_rsp: 'netca.rsp.{{ ora_version }}'
 node_list: '{{ cluster_nodes }}'
 
+em_configuration: DBEXPRESS
+em_express_port: 5500
+listener_name: LISTENER
+log_archive_mode: true
