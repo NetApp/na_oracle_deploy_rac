@@ -10,11 +10,11 @@ This repository contains Ansible roles and playbooks for building Oracle RAC clu
         	create_database - Create 19c CDB and create three PDBs in each container DB
         	postinst_config - Configure oracle user environment
 
-Each role includes the required tasks that deliver the Oracle RAC installation and configuration tasks as indicated above. These roles are developed to meet the best practices as known for Oracle RAC deployment. It is built with avaiable Ansible modules at time for implementing Oracle 19c RAC database on Linux platform.
+Each role includes the required tasks that deliver the Oracle RAC installation and configuration tasks as indicated above. These roles are developed to meet the best practices as known for Oracle RAC deployment. It is built with available Ansible modules at time for implementing Oracle 19c RAC database on Linux platform.
 
 ### Limitation:
 
-The automation toolkit is built with NetApp ONTAP platform as database storage for various use cases or Oracle database solutions as presented in https://docs.netapp.com/us-en/netapp-solutions/databases/index.html, which may be expanded from time to time.
+The automation toolkit is built with NetApp ONTAP platform as database storage for various use cases or Oracle database solutions as presented in https://docs.netapp.com/us-en/netapp-solutions/databases/index.html[NetApp Enterprise Database Solutions^], which may be expanded from time to time.
 
         Use cases: 
         	Oracle on VMware vVols
@@ -36,7 +36,7 @@ The automation toolkit is built with NetApp ONTAP platform as database storage f
             Redo: ASM, +RECO
             Crs/Vote: ASM, +CRS
 
-It should point out that although Ansible is idempotent, due to scarcity of available Oracle database deployment modules, few of Oracle installation and configuration functions are built on Ansible Command module, which are not idempotent.
+It should be pointed out that although Ansible is idempotent, due to scarcity of available Oracle database deployment modules, few of Oracle installation and configuration functions are built on Ansible Command module, which are not idempotent.
 
 ### Prerequisites
 
@@ -44,7 +44,7 @@ Review the linked NetApp solutions documentation for the exact prerequisites for
 
 ### Getting Started
 
-To run the automation toolkit, you need to setup an Ansible controller with Git and Ansible installed. Review https://docs.netapp.com/us-en/netapp-solutions/automation/getting-started.html for detail. Then, clone a copy of the toolkit. 
+To run the automation toolkit, you need to setup an Ansible controller with Git and Ansible installed. Review https://docs.netapp.com/us-en/netapp-solutions/automation/getting-started.html[Getting Started with NetApp solution automation^] for detail. Then, clone a copy of the toolkit. 
 
 
   ```
