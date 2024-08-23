@@ -1,1 +1,0 @@
-ENV{DM_NAME}=="ora*", GROUP:="asmadmin", OWNER:="grid", MODE:="660"
