@@ -5,7 +5,7 @@
 # Oracle binary storage based on ASM storage type
 bin_mount_point: /u01
 oracle_root: /u01/app
-oracle_base: /u01/app/oracle2
+oracle_base: /u01/app/oracle
 grid_base: /u01/app/grid
 inventory_location: /u01/app/oraInventory
 
@@ -31,7 +31,7 @@ grid_installer_archives:
 
 installer_dir: /tmp/archive
 grid_patch: /tmp/archive/34762026
-grid_home: "{{ grid_base }}/{{ ora_version_num }}"
+grid_home: "{{ oracle_root }}/{{ ora_version_num }}/grid"
 grid_install_option: CRS_CONFIG
 osasm_group: asmadmin
 asmdba_group: asmdba

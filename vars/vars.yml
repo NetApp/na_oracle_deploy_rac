@@ -11,7 +11,7 @@
 # ONTAP storage platform: on-prem, vmware-vvols
 ontap_platform: vmware-vvols
 
-# Prerequisite to create four vVolss in VMware vCenter
+# Prerequisite to create five vVolss in VMware vCenter
 # VCF_ORA_BINS - Oracle binary
 # VCF_ORA_CRS  - Oracle cluster registry and vote 
 # VCF_ORA_DAT1 - Oracle data on node1
@@ -69,7 +69,6 @@ ora_logs:
   - { device: /dev/sdk, name: ora_logs_02 }
 
 # Oracle RAC configuration 
-#db_domain: solutions.netapp.com
 oracle_sid: NTAP
 cluster_name: ntap-rac
 cluster_nodes: ora01,ora02

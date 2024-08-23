@@ -9,6 +9,7 @@
         path: '{{ oracle_base }}'
         owner: '{{ oracle_user }}'
         group: '{{ oracle_install_group }}'
+        mode: 0775
       become: true
       tags:
         - ora_oracle_base
