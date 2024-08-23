@@ -14,7 +14,7 @@ Each role includes the required tasks that deliver the Oracle RAC installation a
 
 ### Limitation:
 
-The automation toolkit is built with NetApp ONTAP platform as database storage for various use cases or Oracle database solutions as presented in https://docs.netapp.com/us-en/netapp-solutions/databases/index.html[NetApp Enterprise Database Solutions^], which may be expanded from time to time.
+The automation toolkit is built with NetApp ONTAP platform as database storage for various use cases or Oracle database solutions as presented in https://docs.netapp.com/us-en/netapp-solutions/databases/index.html, which may be expanded from time to time.
 
         Use cases: 
         	Oracle on VMware vVols
@@ -44,7 +44,7 @@ Review the linked NetApp solutions documentation for the exact prerequisites for
 
 ### Getting Started
 
-To run the automation toolkit, you need to setup an Ansible controller with Git and Ansible installed. Review https://docs.netapp.com/us-en/netapp-solutions/automation/getting-started.html[Getting Started with NetApp solution automation^] for detail. Then, clone a copy of the toolkit. 
+To run the automation toolkit, you need to setup an Ansible controller with Git and Ansible installed. Review https://docs.netapp.com/us-en/netapp-solutions/automation/getting-started.html for detail. Then, clone a copy of the toolkit. 
 
 
   ```
