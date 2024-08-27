@@ -5,7 +5,7 @@
 - block:
     - name: Oracle DB server storage configuration
       include_tasks: vvols_storage_config.yml
-      when: ontap_platform == 'vmware-vvols'
+      when: ontap_usecase == 'vmware-vvols'
       tags:
         - ora_storage_config
 
